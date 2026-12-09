@@ -31,7 +31,13 @@ a{color:var(--gold)}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
 /* ヘッダー */
 header{text-align:center;padding:56px 20px 10px;position:relative;z-index:2}
-.torii{width:min(340px,80vw);margin:0 auto;display:block;filter:drop-shadow(0 6px 22px rgba(166,42,38,.35))}
+.torii-wrap{position:relative;width:min(430px,88vw);margin:0 auto}
+.torii{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 26px rgba(166,42,38,.35))}
+#higanbana-layer{position:absolute;inset:0;pointer-events:none}
+.hana{position:absolute;translate:-50% -96%;transform-origin:50% 96%;animation:hana-bloom 1.8s cubic-bezier(.2,.9,.3,1.4) both}
+.hana img{display:block;width:100%;height:auto;animation:hana-sway ease-in-out infinite alternate}
+@keyframes hana-bloom{from{transform:scale(0) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes hana-sway{from{transform:rotate(calc(var(--sway,4deg) * -1)) translateY(0)}to{transform:rotate(var(--sway,4deg)) translateY(-5px)}}
 .kamon{color:var(--gold);letter-spacing:.55em;font-size:.78rem;margin-top:26px;text-indent:.55em}
 h1.shrine-name{font-size:clamp(3rem,11vw,5.2rem);margin:.08em 0 0;letter-spacing:.18em;text-indent:.18em;font-weight:600;color:#f3e6c8;text-shadow:0 0 34px rgba(211,76,64,.45),0 2px 0 #2a0505}
 .romaji{letter-spacing:.62em;text-indent:.62em;color:var(--blood-bright);font-size:clamp(.72rem,2.6vw,.95rem);margin-top:6px}
@@ -109,20 +115,10 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
 <div class="mist" aria-hidden="true"></div>
 
 <header>
-  <svg class="torii" viewBox="0 0 340 190" role="img" aria-label="血雨神社の鳥居">
-    <g fill="#8c1d18">
-      <rect x="18" y="18" width="304" height="20" rx="4"/>
-      <rect x="52" y="52" width="236" height="13" rx="3"/>
-      <rect x="160" y="18" width="20" height="52"/>
-      <rect x="76" y="38" width="17" height="140" rx="3"/>
-      <rect x="247" y="38" width="17" height="140" rx="3"/>
-      <rect x="86" y="96" width="168" height="11" rx="3"/>
-    </g>
-    <g stroke="#c9a86a" stroke-width="3" fill="none" opacity=".85">
-      <path d="M120 65 q14 16 28 0 q14 16 28 0 q14 16 28 0 q14 16 14 0"/>
-    </g>
-    <circle cx="170" cy="86" r="7" fill="#c9a86a"/>
-  </svg>
+  <div class="torii-wrap">
+    <img class="torii" src="torii.png" alt="血雨神社の鳥居" width="1170" height="1170">
+    <div id="higanbana-layer" aria-hidden="true"></div>
+  </div>
   <div class="kamon">黄昏と常夜の境界に鎮座する社</div>
   <h1 class="shrine-name">血雨神社</h1>
   <div class="romaji">CHISAME JINJA</div>
@@ -550,6 +546,46 @@ function toggleSound(){
   if (soundEnabled) startSound(); else stopSound();
 }
 updateSoundBtn();
+/* 彼岸花：鳥居の周りに、数・位置・大きさ・揺れ方をランダムにして咲かせる */
+(function bloomHiganbana(){
+  const layer = document.getElementById("higanbana-layer");
+  if (!layer) return;
+  const rnd = (min, max) => min + Math.random() * (max - min);
+  /* 株の置き場所（鳥居ラッパー内の％座標。yは茎の根元） */
+  const spots = [
+    {x: 9,  y: 100, s: [86, 122]},
+    {x: 19, y: 101, s: [62, 94]},
+    {x: 91, y: 100, s: [86, 122]},
+    {x: 81, y: 101, s: [62, 94]},
+    {x: 3,  y: 92,  s: [56, 84]},
+    {x: 97, y: 92,  s: [56, 84]},
+    {x: 29, y: 100, s: [46, 68]},
+    {x: 71, y: 100, s: [46, 68]},
+    {x: 50, y: 101, s: [40, 58]}
+  ];
+  /* 毎回、咲く株数と顔ぶれが変わる */
+  const shuffled = spots.slice().sort(() => Math.random() - 0.5);
+  const chosen = shuffled.slice(0, Math.floor(rnd(6, spots.length + 1)));
+  chosen.forEach((sp, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "hana";
+    const size = rnd(sp.s[0], sp.s[1]);
+    wrap.style.width = size.toFixed(0) + "px";
+    wrap.style.left = (sp.x + rnd(-2.5, 2.5)).toFixed(1) + "%";
+    wrap.style.top = (sp.y + rnd(-1, 1)).toFixed(1) + "%";
+    wrap.style.animationDelay = (i * rnd(0.15, 0.45)).toFixed(2) + "s";
+    const img = document.createElement("img");
+    img.src = "higanbana.gif";
+    img.alt = "";
+    img.style.opacity = rnd(0.82, 1).toFixed(2);
+    img.style.setProperty("--sway", rnd(2, 6.5).toFixed(1) + "deg");
+    img.style.animationDuration = rnd(3.2, 6.4).toFixed(2) + "s";
+    img.style.animationDelay = (-rnd(0, 6)).toFixed(2) + "s";
+    if (Math.random() < 0.35) img.style.scale = "-1 1";
+    wrap.appendChild(img);
+    layer.appendChild(wrap);
+  });
+})();
 /* 読み込み直後から再生を試み、ブラウザの自動再生制限で止められた場合は最初の操作で開始する（音を常時流す仕様） */
 startSound();
 window.addEventListener("pointerdown", startSound);
