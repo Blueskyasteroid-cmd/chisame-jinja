@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>血雨神社 ― チサメジンジャ ― | 御祭神 ユーヤケコヤケ</title>
+<meta name="description" content="血雨降り注ぐ、黄昏の社。御祭神ユーヤケコヤケを祀る架空の神社・血雨神社（チサメジンジャ）の参拝サイト。電子参拝、血ノ御供物、御神託、御神籤、電子御朱印。">
+<meta property="og:title" content="血雨神社 ― CHISAME JINJA ―">
+<meta property="og:description" content="日が沈むとき、神は目を醒ます。血雨降り注ぐ、黄昏の社へようこそ。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#050000; --bg2:#120202; --panel:#170404; --panel2:#1f0606;
+  --ink:#e9d5b7; --ink-dim:#b8a888; --gold:#c9a86a; --gold2:#8a6f3e;
+  --blood:#a62a26; --blood-bright:#d34c40; --blood-dark:#8c1d18; --blood-deep:#5e0f0d;
+  --line:#3d1512;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP",serif;overflow-x:hidden;line-height:1.9}
+::selection{background:var(--blood-dark);color:#fff}
+/* 血雨 */
+#rain-layer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.rain{position:absolute;top:-12vh;width:2px;border-radius:2px;background:linear-gradient(to bottom,rgba(211,76,64,0),rgba(190,30,25,.85));animation:rainfall linear forwards}
+@keyframes rainfall{to{transform:translateY(115vh);opacity:0}}
+#flash{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(140,20,15,.55));opacity:0;pointer-events:none;z-index:49;transition:opacity .18s}
+#flash.on{opacity:1}
+/* 霧 */
+.mist{position:fixed;inset:auto 0 0 0;height:34vh;background:linear-gradient(to top,rgba(20,2,2,.9),transparent);pointer-events:none;z-index:1}
+a{color:var(--gold)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+/* ヘッダー */
+header{text-align:center;padding:56px 20px 10px;position:relative;z-index:2}
+.torii{width:min(340px,80vw);margin:0 auto;display:block;filter:drop-shadow(0 6px 22px rgba(166,42,38,.35))}
+.kamon{color:var(--gold);letter-spacing:.55em;font-size:.78rem;margin-top:26px;text-indent:.55em}
+h1.shrine-name{font-size:clamp(3rem,11vw,5.2rem);margin:.08em 0 0;letter-spacing:.18em;text-indent:.18em;font-weight:600;color:#f3e6c8;text-shadow:0 0 34px rgba(211,76,64,.45),0 2px 0 #2a0505}
+.romaji{letter-spacing:.62em;text-indent:.62em;color:var(--blood-bright);font-size:clamp(.72rem,2.6vw,.95rem);margin-top:6px}
+.tagline{margin-top:20px;color:var(--ink-dim);font-size:clamp(.95rem,3.4vw,1.08rem);letter-spacing:.14em}
+.tagline b{color:var(--ink);font-weight:600}
+.rule{display:flex;align-items:center;gap:14px;max-width:520px;margin:28px auto 0;color:var(--gold2)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:26px auto 0;padding:12px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:880px;position:relative;z-index:2}
+nav a{color:var(--ink-dim);text-decoration:none;font-size:.92rem;letter-spacing:.18em}
+nav a:hover{color:var(--blood-bright)}
+/* セクション共通 */
+section{padding:52px 0 8px}
+.sec-head{text-align:center;margin-bottom:26px}
+.sec-head .en{color:var(--blood-bright);letter-spacing:.5em;text-indent:.5em;font-size:.72rem}
+.sec-head h2{font-size:clamp(1.55rem,5.6vw,2.1rem);margin:.15em 0 0;letter-spacing:.3em;text-indent:.3em;font-weight:600}
+.sec-head p{color:var(--ink-dim);margin:.4em 0 0;font-size:.95rem}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:6px;padding:30px 26px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(94,15,13,.12)}
+.btn{appearance:none;border:1px solid var(--blood);background:linear-gradient(180deg,#7e1712,#5e0f0d);color:#f6e8c9;font-family:inherit;font-size:1.02rem;letter-spacing:.22em;padding:13px 30px 13px calc(30px + .22em);border-radius:4px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,210,170,.25);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.18)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,#6d5626,#4a3a18);border-color:var(--gold2)}
+.btn.ghost{background:transparent;border-color:var(--gold2);color:var(--gold);box-shadow:none}
+.result{min-height:2.2em;text-align:center;font-size:1.08rem;color:#f3e6c8;margin:18px 0 0;white-space:pre-wrap}
+.result:empty::before{content:"　"}
+.note{color:var(--ink-dim);font-size:.85rem;text-align:center;margin-top:14px}
+/* 本殿 */
+.god-frame{max-width:520px;margin:0 auto;text-align:center}
+.god-frame .frame{border:3px double var(--gold2);outline:1px solid var(--line);background:#0a0101;padding:14px;position:relative}
+.god-frame img{width:100%;height:auto;display:block;filter:saturate(1.05) contrast(1.03)}
+.god-fallback{display:none;padding:54px 16px 44px;background:radial-gradient(ellipse at 50% 30%,#3d0a08,#0a0101 70%)}
+.god-fallback .big{font-size:clamp(3.4rem,14vw,5rem);letter-spacing:.2em;color:#f3e6c8;text-shadow:0 0 30px rgba(211,76,64,.6)}
+.god-fallback .sub{color:var(--blood-bright);letter-spacing:.4em;margin-top:8px}
+.god-name{margin-top:20px;font-size:1.3rem;letter-spacing:.3em;text-indent:.3em}
+.god-name small{display:block;color:var(--ink-dim);font-size:.82rem;letter-spacing:.24em;margin-top:2px}
+.suzu-wrap{text-align:center;margin-top:28px}
+#prayer-count{color:var(--ink-dim);font-size:.9rem;text-align:center;margin-top:8px}
+/* 供物 */
+.count-big{text-align:center;font-size:clamp(2rem,8vw,3.1rem);color:#f3e6c8;letter-spacing:.08em;margin:4px 0 0;text-shadow:0 0 26px rgba(211,76,64,.5)}
+.count-label{text-align:center;color:var(--blood-bright);letter-spacing:.42em;text-indent:.42em;font-size:.8rem}
+.offer-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:22px}
+.offer-row input{width:170px;background:#0d0202;border:1px solid var(--blood-dark);color:#f3e6c8;font-family:inherit;font-size:1.25rem;text-align:center;padding:11px 8px;border-radius:4px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.quick button{appearance:none;background:transparent;border:1px solid var(--gold2);color:var(--gold);font-family:inherit;border-radius:999px;padding:6px 16px;cursor:pointer;letter-spacing:.1em;font-size:.9rem}
+.quick button:hover{border-color:var(--blood-bright);color:var(--blood-bright)}
+/* 神託・神籤 */
+.oracle-text{font-size:clamp(1.12rem,4.6vw,1.4rem);text-align:center;color:#f3e6c8;min-height:3.4em;display:flex;align-items:center;justify-content:center;padding:8px 6px;white-space:pre-wrap}
+.fortune-grade{font-size:clamp(2.2rem,9vw,3.4rem);text-align:center;color:var(--blood-bright);letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 26px rgba(211,76,64,.55);min-height:1.4em}
+.center{text-align:center}
+/* 御朱印 */
+.goshuin-wrap{text-align:center}
+#goshuin-canvas{width:min(320px,82vw);height:auto;border:1px solid var(--line);background:#f4ecd9;box-shadow:0 16px 44px rgba(0,0,0,.6)}
+.seal{border:4px double #a62a26;color:#d34c40;padding:22px 26px;display:inline-block;font-size:1.7rem;letter-spacing:.35em;text-indent:.35em;background:rgba(166,42,38,.06)}
+/* 由緒 */
+.yuisho p{margin:0 0 1.1em}
+.yuisho .drop{color:var(--blood-bright)}
+dl.info{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px}
+dl.info dt{color:var(--gold);letter-spacing:.14em}
+dl.info dd{margin:0;color:var(--ink)}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:30px 20px 54px;text-align:center;color:var(--ink-dim);font-size:.85rem;position:relative;z-index:2}
+footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1rem}
+@media (max-width:560px){.card{padding:24px 18px}dl.info{grid-template-columns:88px 1fr}}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="rain-layer" aria-hidden="true"></div>
+<div class="mist" aria-hidden="true"></div>
+
+<header>
+  <svg class="torii" viewBox="0 0 340 190" role="img" aria-label="血雨神社の鳥居">
+    <g fill="#8c1d18">
+      <rect x="18" y="18" width="304" height="20" rx="4"/>
+      <rect x="52" y="52" width="236" height="13" rx="3"/>
+      <rect x="160" y="18" width="20" height="52"/>
+      <rect x="76" y="38" width="17" height="140" rx="3"/>
+      <rect x="247" y="38" width="17" height="140" rx="3"/>
+      <rect x="86" y="96" width="168" height="11" rx="3"/>
+    </g>
+    <g stroke="#c9a86a" stroke-width="3" fill="none" opacity=".85">
+      <path d="M120 65 q14 16 28 0 q14 16 28 0 q14 16 28 0 q14 16 14 0"/>
+    </g>
+    <circle cx="170" cy="86" r="7" fill="#c9a86a"/>
+  </svg>
+  <div class="kamon">黄昏と常夜の境界に鎮座する社</div>
+  <h1 class="shrine-name">血雨神社</h1>
+  <div class="romaji">CHISAME JINJA</div>
+  <p class="tagline">日が沈むとき、神は目を醒ます。<br><b>血雨降り注ぐ、黄昏の社</b>へようこそ。</p>
+  <div class="rule">⛩</div>
+</header>
+
+<nav aria-label="社内案内">
+  <a href="#honden">御本殿</a>
+  <a href="#offering">血ノ御供物</a>
+  <a href="#oracle">御神託</a>
+  <a href="#omikuji">御神籤</a>
+  <a href="#goshuin">御朱印</a>
+  <a href="#yuisho">御由緒</a>
+</nav>
+
+<main class="wrap">
+
+  <!-- 御本殿 -->
+  <section id="honden">
+    <div class="sec-head">
+      <div class="en">HONDEN</div>
+      <h2>御本殿</h2>
+      <p>此処より先、夕闇の御領域。</p>
+    </div>
+    <div class="card">
+      <div class="god-frame">
+        <div class="frame">
+          <img id="god-img" src="god.jpeg" alt="ユーヤケコヤケ君の御神影">
+          <div class="god-fallback" id="god-fallback" aria-hidden="true">
+            <div class="big">夕闇</div>
+            <div class="sub">ユーヤケコヤケ</div>
+            <p style="color:var(--ink-dim);font-size:.88rem;margin:18px 0 0">御神影は、ただいま夕闇の帳の向こうにおわします。<br>（god.jpeg を置くと、ここに御神影が顕れます）</p>
+          </div>
+        </div>
+        <div class="god-name">御祭神　ユーヤケコヤケ<small>ユーヤケコヤケノミコト</small></div>
+      </div>
+      <div class="suzu-wrap">
+        <button class="btn" type="button" onclick="pray()">鈴を鳴らし参拝する</button>
+        <p class="result" id="prayer" aria-live="polite"></p>
+        <p id="prayer-count"></p>
+      </div>
+      <p class="note">二礼二拍手一礼 ― 画面の中では、鈴の音とともに心の中でどうぞ。</p>
+    </div>
+  </section>
+
+  <!-- 血ノ御供物 -->
+  <section id="offering">
+    <div class="sec-head">
+      <div class="en">OFFERING</div>
+      <h2>血ノ御供物</h2>
+      <p>好きなだけ、血の雫を差し出せます。奉納に上限はありません。</p>
+    </div>
+    <div class="card">
+      <div class="count-label">これまでの奉納</div>
+      <div class="count-big"><span id="count">0 滴</span></div>
+      <div class="offer-row">
+        <input type="number" id="amount" min="1" value="1" inputmode="numeric" aria-label="奉納する雫の数">
+        <button class="btn" type="button" onclick="offer()">血を奉納する</button>
+      </div>
+      <div class="quick" aria-label="雫の数の早選び">
+        <button type="button" onclick="setAmount(1)">1滴</button>
+        <button type="button" onclick="setAmount(10)">10滴</button>
+        <button type="button" onclick="setAmount(100)">100滴</button>
+        <button type="button" onclick="setAmount(1000)">1,000滴</button>
+        <button type="button" onclick="setAmount(10000)">10,000滴</button>
+        <button type="button" onclick="setAmount(1000000)">1,000,000滴</button>
+      </div>
+      <p class="result" id="message" aria-live="polite"></p>
+      <p class="note">奉納のたび、境内に血雨が強く降り注ぎます。記録はこの端末の中にだけ自動で残ります（参拝者全員の合算ではありません）。<br>※ 血の供物は画面の中だけの架空の演出です。実際の血液や、身体を傷つける行為は一切必要ありません。</p>
+    </div>
+  </section>
+
+  <!-- 御神託 -->
+  <section id="oracle">
+    <div class="sec-head">
+      <div class="en">ORACLE</div>
+      <h2>血雨の神託</h2>
+      <p>雨音の中から、神の声が響く。</p>
+    </div>
+    <div class="card">
+      <div class="oracle-text" id="oracle-text">―― まだ、神は眠っておられる。</div>
+      <div class="center"><button class="btn gold" type="button" onclick="oracle()">神託を受ける</button></div>
+    </div>
+  </section>
+
+  <!-- 御神籤 -->
+  <section id="omikuji">
+    <div class="sec-head">
+      <div class="en">OMIKUJI</div>
+      <h2>御神籤</h2>
+      <p>雨に打たれながら、一枚引く。</p>
+    </div>
+    <div class="card">
+      <div class="fortune-grade" id="fortune-grade"></div>
+      <div class="oracle-text" id="fortune-text">―― あなたの籤は、まだ雨の中。</div>
+      <div class="center"><button class="btn gold" type="button" onclick="fortune()">おみくじを引く</button></div>
+    </div>
+  </section>
+
+  <!-- 御朱印 -->
+  <section id="goshuin">
+    <div class="sec-head">
+      <div class="en">GOSHUIN</div>
+      <h2>電子御朱印</h2>
+      <p>参拝の証に、本日の日付でお書きします。</p>
+    </div>
+    <div class="card goshuin-wrap">
+      <canvas id="goshuin-canvas" width="600" height="800" aria-label="血雨神社の電子御朱印"></canvas>
+      <div style="height:20px"></div>
+      <button class="btn" type="button" onclick="drawGoshuin(true)">御朱印をいただく</button>
+      <button class="btn ghost" type="button" onclick="downloadGoshuin()">画像として保存する</button>
+      <p class="result" id="goshuin-msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 御由緒 -->
+  <section id="yuisho">
+    <div class="sec-head">
+      <div class="en">HISTORY</div>
+      <h2>御由緒</h2>
+      <p>神社と御祭神にまつわる伝承。</p>
+    </div>
+    <div class="card yuisho">
+      <p>むかし、この地では日が沈む頃になると、決まって赤い雨が降ったといいます。人々はそれを恐れながらも恵みと受け取り、夕焼けの空の下に小さな社を建てて、雨を鎮める神をお祀りしました。それが、<span class="drop">血雨神社</span>のはじまりと伝えられます。</p>
+      <p>御祭神<span class="drop">ユーヤケコヤケ</span>は、黄昏と常夜のあわいに坐す神。昼の理（ことわり）が届かなくなる刻、目を醒まし、迷い人の声に耳を澄ますとされます。その御姿は夕闇そのものに似て、はっきりと見た者は少ない ― けれど、鈴の音に誘われて社を訪れた者は、皆どこか懐かしい気持ちで山を下りたといいます。</p>
+      <p>血雨は、神がこの世に触れるための雫。供物として差し出された雫は雨となって境内に戻り、大地を潤し、やがてまた夕焼けの雲へ昇っていく。だからこの社では、供物に上限を設けません。神は、差し出された思いの重さを、数の多さでは量らないのです。</p>
+      <p>日が沈むとき、神は目を醒ます。どうぞ、静かにお参りください。</p>
+      <div style="height:10px"></div>
+      <dl class="info">
+        <dt>社　号</dt><dd>血雨神社（ちさめじんじゃ）</dd>
+        <dt>御祭神</dt><dd>ユーヤケコヤケ</dd>
+        <dt>鎮座地</dt><dd>黄昏と常夜の境界（この画面の中）</dd>
+        <dt>御神徳</dt><dd>夕闇の守護、迷い人の導き、思いの奉納</dd>
+        <dt>例祭日</dt><dd>日が沈む刻、毎日</dd>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="f-name">血雨神社</div>
+  <p>CHISAME JINJA ― 御祭神 ユーヤケコヤケ ―<br>
+  当社は架空の神社の参拝サイトです。血の供物・血雨はすべて画面上の演出であり、実際の血液や身体を傷つける行為とは無関係です。</p>
+</footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 御神影フォールバック ---------- */
+(function(){
+  const img = $("god-img"), fb = $("god-fallback");
+  function fallback(){ img.style.display="none"; fb.style.display="block"; }
+  if (img.complete && img.naturalWidth === 0) fallback();
+  img.addEventListener("error", fallback);
+})();
+
+/* ---------- 血雨 ---------- */
+const rainLayer = $("rain-layer");
+function rainDrop(){
+  if (document.hidden) return;
+  const d = document.createElement("div");
+  d.className = "rain";
+  const h = 34 + Math.random()*70;
+  d.style.left = (Math.random()*100) + "vw";
+  d.style.height = h + "px";
+  d.style.opacity = (0.25 + Math.random()*0.6).toFixed(2);
+  d.style.animationDuration = (0.55 + Math.random()*0.8) + "s";
+  rainLayer.appendChild(d);
+  setTimeout(()=>d.remove(), 1800);
+}
+setInterval(rainDrop, 160);
+function rainBurst(n){
+  for (let i=0;i<n;i++) setTimeout(rainDrop, Math.random()*500);
+  const f = $("flash"); f.classList.add("on"); setTimeout(()=>f.classList.remove("on"), 260);
+}
+
+/* ---------- 鈴の音 ---------- */
+let audioCtx = null;
+function bell(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    [1567.98, 2093.0, 2637.0, 3135.96].forEach((freq,i)=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16/(i+1), t+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+1.6);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+1.7);
+    });
+  }catch(e){/* 音が出ない環境では静かに参拝 */}
+}
+
+/* ---------- 参拝 ---------- */
+const PRAYERS = [
+  "鈴の音が、夕闇に吸い込まれていった。神は、確かに聞いておられる。",
+  "しゃん、しゃん ― その音に、境内の血雨が少しだけ静まった。",
+  "二礼二拍手一礼。あなたの願いは、黄昏の帳の向こうへ届いた。",
+  "風もないのに、注連縄が小さく揺れた。お参り、受理されました。",
+  "目を閉じると、遠くで鴉がひと声鳴いた。よい参拝でした。"
+];
+let prayCount = 0;
+try{ prayCount = parseInt(localStorage.getItem("chisame_pray")||"0",10)||0; }catch(e){}
+function showPrayCount(){ $("prayer-count").textContent = prayCount>0 ? ("これまでのあなたの参拝：" + prayCount.toLocaleString("ja-JP") + " 回") : ""; }
+showPrayCount();
+function pray(){
+  bell();
+  prayCount++;
+  try{ localStorage.setItem("chisame_pray", String(prayCount)); }catch(e){}
+  $("prayer").textContent = PRAYERS[Math.floor(Math.random()*PRAYERS.length)];
+  showPrayCount();
+  rainBurst(10);
+}
+
+/* ---------- 血ノ御供物 ---------- */
+let count = 0n;
+try{ count = BigInt(localStorage.getItem("chisame_count") || localStorage.getItem("yuyami") || "0"); }catch(e){}
+function update(){ $("count").textContent = count.toLocaleString("ja-JP") + " 滴"; }
+update();
+function setAmount(n){ $("amount").value = n; $("amount").focus(); }
+function offer(){
+  let raw = String($("amount").value||"").trim();
+  let add;
+  try{ add = BigInt(raw); }catch(e){ add = 0n; }
+  if (add <= 0n){ $("message").textContent = "雫の数を、1以上でお入れください。"; return; }
+  count += add;
+  try{ localStorage.setItem("chisame_count", count.toString()); }catch(e){}
+  update();
+  $("message").textContent = add.toLocaleString("ja-JP") + " 滴、御供物を受理いたしました。\n神は静かに微笑み、血雨はいっそう強く降り注いだ。";
+  rainBurst(25);
+}
+
+/* ---------- 御神託（14種） ---------- */
+const ORACLES = [
+  "夕日は沈むために昇る。終わりを恐れるな、次のはじまりが待っている。",
+  "血雨は止まない。だが、濡れることを選んだ者にだけ見える虹がある。",
+  "今日、ひとつ手放せ。両手が空いた者だけが、新しいものを受け取れる。",
+  "鴉が三度鳴く前に、思い切って名を呼べ。届くはずのない声などない。",
+  "あなたの影は、あなたより先に神社へ着いている。置いていくな。",
+  "沈黙は答えのひとつだ。急いで言葉にするな、夕闇が訳してくれる。",
+  "失くしたものは、黄昏の境に落ちている。探すな、迎えに行け。",
+  "血は巡るもの。止めた思いは腐り、流した思いは誰かを生かす。",
+  "今夜、古い約束を思い出せ。破るためでなく、果たすために。",
+  "神は夕方にしか目を醒まさない。焦るな、あなたの刻はまだ来ていない。",
+  "雨に打たれる庭石は、打たれるほどに艶を増す。あなたも同じだ。",
+  "願いは小声でよい。大きな声は、神でなく人を驚かせるだけだ。",
+  "帰り道を間違えたのではない。寄り道こそが、今日の参道だった。",
+  "最後の雫が落ちるとき、最初の願いが叶い始める。信じて待て。"
+];
+function oracle(){
+  $("oracle-text").textContent = ORACLES[Math.floor(Math.random()*ORACLES.length)];
+  rainBurst(8);
+}
+
+/* ---------- 御神籤（7種） ---------- */
+const FORTUNES = [
+  {grade:"血大吉", text:"血雨の恵み、最大に降り注ぐ日。思い切った願いほど叶う。供物は惜しむな。\n願望：叶う　待人：来る　失物：夕方に見つかる"},
+  {grade:"大吉", text:"黄昏の空が晴れ渡る。長く迷ったことに、今日ひとつの答えが出る。\n願望：叶う　仕事：進む　健康：上向く"},
+  {grade:"中吉", text:"雨は小降り、雲の切れ間に光。焦らず進めば、道は自然と開ける。\n願望：半ば叶う　待人：遅れて来る"},
+  {grade:"小吉", text:"小さな幸いが、雫のように積もる日。大事なのは数ではなく続けること。\n願望：続ければ叶う　失物：近くにある"},
+  {grade:"吉", text:"平穏な一日。いつもの参道を、いつも通り歩けることが一番の福。\n願望：叶うが時間要す　健康：良好"},
+  {grade:"末吉", text:"今はまだ夕方の手前。準備の時期と心得て、静かに力を蓄えよ。\n願望：まだ早い　待人：音信なし"},
+  {grade:"凶", text:"血雨、強し。今日は無理に進まず、社の軒下で雨宿りを。止まない雨はない。\n願望：控えよ　健康：休息を　明日は晴れる"}
+];
+function fortune(){
+  const f = FORTUNES[Math.floor(Math.random()*FORTUNES.length)];
+  $("fortune-grade").textContent = f.grade;
+  $("fortune-text").textContent = f.text;
+  rainBurst(12);
+}
+
+/* ---------- 電子御朱印 ---------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
+}
+function drawVertical(ctx, text, x, y, size, color, spacing){
+  ctx.fillStyle = color; ctx.font = size + "px 'Hiragino Mincho ProN','Yu Mincho',serif";
+  ctx.textAlign = "center";
+  [...text].forEach((ch,i)=>{ ctx.fillText(ch, x, y + i*(size+spacing)); });
+}
+function drawGoshuin(announce){
+  const c = $("goshuin-canvas"), ctx = c.getContext("2d");
+  ctx.fillStyle = "#f4ecd9"; ctx.fillRect(0,0,600,800);
+  ctx.strokeStyle = "#8c1d18"; ctx.lineWidth = 3; ctx.strokeRect(18,18,564,764);
+  ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 1; ctx.strokeRect(28,28,544,744);
+  // 鳥居（簡略）
+  ctx.fillStyle = "#8c1d18";
+  ctx.fillRect(235,66,130,10); ctx.fillRect(255,88,90,7);
+  ctx.fillRect(252,76,8,44); ctx.fillRect(340,76,8,44); ctx.fillRect(262,102,76,6);
+  drawVertical(ctx, "奉拝", 110, 150, 40, "#2b2320", 10);
+  drawVertical(ctx, "血雨神社", 300, 150, 64, "#1d1512", 14);
+  drawVertical(ctx, todayStr(), 492, 150, 26, "#2b2320", 6);
+  drawVertical(ctx, "御祭神", 392, 430, 24, "#5a4a3a", 6);
+  drawVertical(ctx, "ユーヤケコヤケ", 392, 545, 24, "#5a4a3a", 4);
+  // 朱印
+  ctx.save(); ctx.translate(300,600); ctx.rotate(-0.04);
+  ctx.strokeStyle = "#a62a26"; ctx.lineWidth = 4; ctx.strokeRect(-78,-78,156,156);
+  ctx.fillStyle = "#b03028"; ctx.font = "44px 'Hiragino Mincho ProN','Yu Mincho',serif"; ctx.textAlign="center";
+  ctx.fillText("血雨", 0, -12); ctx.fillText("神社", 0, 44);
+  ctx.font = "17px 'Hiragino Mincho ProN','Yu Mincho',serif";
+  ctx.fillText("之印", 0, 74);
+  ctx.restore();
+  ctx.fillStyle = "#5a4a3a"; ctx.font = "18px 'Hiragino Mincho ProN','Yu Mincho',serif"; ctx.textAlign="center";
+  ctx.fillText("― 黄昏と常夜の境界に鎮座 ―", 300, 752);
+  if (announce) $("goshuin-msg").textContent = "御朱印をお書きしました（" + todayStr() + "）。「画像として保存する」からお持ち帰りください。";
+}
+drawGoshuin(false);
+function downloadGoshuin(){
+  drawGoshuin(false);
+  const a = document.createElement("a");
+  a.download = "chisame-goshuin.png";
+  a.href = $("goshuin-canvas").toDataURL("image/png");
+  a.click();
+  $("goshuin-msg").textContent = "御朱印の画像を保存しました。どうぞお持ち帰りください。";
+}
+</script>
+</body>
+</html>
