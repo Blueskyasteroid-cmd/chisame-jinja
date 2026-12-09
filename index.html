@@ -98,8 +98,8 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
 #goshuin-preview{margin-top:22px;display:none}
 #goshuin-preview.open{display:block}
 #goshuin-img{width:min(320px,82vw);height:auto;border:1px solid var(--line);background:#f4ecd9;box-shadow:0 16px 44px rgba(0,0,0,.6)}
-#crow-toggle{position:fixed;right:14px;bottom:14px;z-index:60;appearance:none;background:rgba(13,2,2,.92);border:1px solid var(--gold2);color:var(--gold);font-family:inherit;font-size:.85rem;letter-spacing:.08em;border-radius:999px;padding:9px 18px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55)}
-#crow-toggle:hover{border-color:var(--blood-bright);color:var(--blood-bright)}
+#sound-toggle{position:fixed;right:14px;bottom:14px;z-index:60;appearance:none;background:rgba(13,2,2,.92);border:1px solid var(--gold2);color:var(--gold);font-family:inherit;font-size:.85rem;letter-spacing:.08em;border-radius:999px;padding:9px 18px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#sound-toggle:hover{border-color:var(--blood-bright);color:var(--blood-bright)}
 @media (max-width:560px){.card{padding:24px 18px}dl.info{grid-template-columns:88px 1fr}}
 </style>
 </head>
@@ -140,7 +140,9 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
   <a href="#share">共有</a>
 </nav>
 
-<button id="crow-toggle" type="button" onclick="toggleCrow()" aria-pressed="true">カラスの声：聞こえる</button>
+<audio id="rain-audio" src="rain.mp3" loop preload="auto"></audio>
+<audio id="crow-audio" src="crow.mp3" loop preload="auto"></audio>
+<button id="sound-toggle" type="button" onclick="toggleSound()" aria-pressed="true">境内の音：聞こえる</button>
 
 <main class="wrap">
 
@@ -367,7 +369,6 @@ function pray(){
   $("prayer").textContent = PRAYERS[Math.floor(Math.random()*PRAYERS.length)];
   showPrayCount();
   rainBurst(10);
-  if (Math.random() < 0.5) setTimeout(() => { if (typeof crowCall === "function") crowCall(); }, 800);
 }
 
 /* ---------- 血ノ御供物 ---------- */
@@ -522,67 +523,37 @@ function shareGoshuin(){
   shareX("血雨神社の電子御朱印をいただきました⛩️（" + todayStr() + "）\n#血雨神社 #チサメジンジャ #御朱印");
 }
 
-/* ---------- カラスの鳴き声 ---------- */
-let crowEnabled = true;
-try{ crowEnabled = localStorage.getItem("chisame_crow") !== "off"; }catch(e){}
-function ensureAudio(){
-  if (!audioCtx) { try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
+/* ---------- 境内の音（雨の音＋カラスの声の実音声ファイル） ---------- */
+/* 以前の合成カラス音は廃止。rain.mp3（雨・30秒）と crow.mp3（カラス・38秒）を両方ループで常時再生する */
+let soundEnabled = true;
+try{ soundEnabled = localStorage.getItem("chisame_sound") !== "off"; }catch(e){}
+const rainAudio = $("rain-audio"), crowAudio = $("crow-audio");
+if (rainAudio) rainAudio.volume = 0.7;
+if (crowAudio) crowAudio.volume = 0.9;
+function startSound(){
+  if (!soundEnabled) return;
+  [rainAudio, crowAudio].forEach((a)=>{ if (a) { const p = a.play(); if (p && p.catch) p.catch(()=>{/* ブラウザ制限時は最初の操作で再試行 */}); } });
 }
-function crowCaw(delay){
-  if (!crowEnabled) return;
-  const ctx = ensureAudio(); if (!ctx) return;
-  const t0 = ctx.currentTime + (delay||0);
-  const dur = 0.26 + Math.random()*0.08;
-  const osc = ctx.createOscillator(); osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(880 + Math.random()*140, t0);
-  osc.frequency.exponentialRampToValueAtTime(430, t0 + dur);
-  const osc2 = ctx.createOscillator(); osc2.type = "square";
-  osc2.frequency.setValueAtTime(1240, t0);
-  osc2.frequency.exponentialRampToValueAtTime(640, t0 + dur);
-  const filter = ctx.createBiquadFilter(); filter.type = "bandpass";
-  filter.frequency.value = 1050; filter.Q.value = 0.9;
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(0.20, t0 + 0.03);
-  g.gain.setValueAtTime(0.20, t0 + dur - 0.07);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  const g2 = ctx.createGain(); g2.gain.value = 0.35;
-  osc.connect(filter); osc2.connect(g2); g2.connect(filter);
-  filter.connect(g); g.connect(ctx.destination);
-  osc.start(t0); osc.stop(t0 + dur + 0.05);
-  osc2.start(t0); osc2.stop(t0 + dur + 0.05);
+function stopSound(){
+  [rainAudio, crowAudio].forEach((a)=>{ if (a) a.pause(); });
 }
-function crowCall(){
-  const n = 1 + Math.floor(Math.random()*3); /* 1〜3声 */
-  for (let i=0;i<n;i++) crowCaw(i * 0.42);
+function updateSoundBtn(){
+  const b = $("sound-toggle");
+  if (!b) return;
+  b.textContent = soundEnabled ? "境内の音：聞こえる" : "境内の音：静か";
+  b.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
 }
-let crowTimer = null, crowStarted = false;
-function scheduleCrow(){
-  clearTimeout(crowTimer);
-  crowTimer = setTimeout(() => {
-    if (crowEnabled && !document.hidden) crowCall();
-    scheduleCrow();
-  }, 16000 + Math.random()*26000); /* 16〜42秒おき */
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  try{ localStorage.setItem("chisame_sound", soundEnabled ? "on" : "off"); }catch(e){}
+  updateSoundBtn();
+  if (soundEnabled) startSound(); else stopSound();
 }
-function updateCrowBtn(){
-  const b = $("crow-toggle");
-  b.textContent = crowEnabled ? "カラスの声：聞こえる" : "カラスの声：静か";
-  b.setAttribute("aria-pressed", crowEnabled ? "true" : "false");
-}
-function toggleCrow(){
-  crowEnabled = !crowEnabled;
-  try{ localStorage.setItem("chisame_crow", crowEnabled ? "on" : "off"); }catch(e){}
-  updateCrowBtn();
-  if (crowEnabled) { ensureAudio(); crowCall(); }
-}
-updateCrowBtn();
-/* ブラウザの制限で、最初の操作のあとから環境音を開始する */
-window.addEventListener("pointerdown", function unlock(){
-  ensureAudio();
-  if (!crowStarted) { crowStarted = true; setTimeout(()=>{ if (crowEnabled) crowCall(); }, 1200); scheduleCrow(); }
-}, {once:false});
+updateSoundBtn();
+/* 読み込み直後から再生を試み、ブラウザの自動再生制限で止められた場合は最初の操作で開始する（音を常時流す仕様） */
+startSound();
+window.addEventListener("pointerdown", startSound);
+window.addEventListener("keydown", startSound);
 </script>
 </body>
 </html>
