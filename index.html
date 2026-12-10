@@ -93,6 +93,15 @@ section{padding:52px 0 8px}
 /* 由緒 */
 .yuisho p{margin:0 0 1.1em}
 .yuisho .drop{color:var(--blood-bright)}
+.yuisho h3{font-size:clamp(1.2rem,4.4vw,1.5rem);letter-spacing:.3em;text-indent:.3em;text-align:center;color:#f3e6c8;margin:44px 0 6px;font-weight:600;text-shadow:0 0 22px rgba(211,76,64,.5)}
+.yuisho .legend-en{text-align:center;color:var(--blood-bright);letter-spacing:.5em;text-indent:.5em;font-size:.7rem;margin:0 0 22px}
+.noroi-fig{margin:8px auto 26px;text-align:center}
+.noroi-fig img{width:min(430px,90%);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 14px 34px rgba(166,42,38,.45))}
+.noroi-fig figcaption{color:var(--ink-dim);font-size:.85rem;letter-spacing:.14em;margin-top:10px}
+/* 鳥居の下の赤い水たまり */
+.puddle{position:absolute;left:50%;bottom:-14px;translate:-50% 0;width:108%;height:56px;border-radius:50%;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at center,rgba(205,38,30,.52),rgba(145,16,13,.4) 45%,rgba(95,9,9,.2) 68%,transparent 79%);filter:blur(.6px)}
+.puddle .ripple{position:absolute;width:14px;height:5px;border:1px solid rgba(255,130,118,.6);border-radius:50%;translate:-50% -50%;animation:puddle-ripple 2.3s ease-out forwards}
+@keyframes puddle-ripple{to{width:82px;height:28px;opacity:0}}
 dl.info{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px}
 dl.info dt{color:var(--gold);letter-spacing:.14em}
 dl.info dd{margin:0;color:var(--ink)}
@@ -117,6 +126,7 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
 <header>
   <div class="torii-wrap">
     <img class="torii" src="torii.png" alt="血雨神社の鳥居" width="1170" height="1170">
+    <div class="puddle" id="puddle" aria-hidden="true"></div>
     <div id="higanbana-layer" aria-hidden="true"></div>
   </div>
   <div class="kamon">黄昏と常夜の境界に鎮座する社</div>
@@ -133,6 +143,7 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
   <a href="#omikuji">御神籤</a>
   <a href="#goshuin">御朱印</a>
   <a href="#yuisho">御由緒</a>
+  <a href="#chinonoroi">血の呪い</a>
   <a href="#share">共有</a>
 </nav>
 
@@ -272,6 +283,17 @@ footer .f-name{color:var(--ink);letter-spacing:.4em;text-indent:.4em;font-size:1
         <dt>御神徳</dt><dd>夕闇の守護、迷い人の導き、思いの奉納</dd>
         <dt>例祭日</dt><dd>日が沈む刻、毎日</dd>
       </dl>
+
+      <h3 id="chinonoroi">血の呪いの伝説</h3>
+      <p class="legend-en">LEGEND OF THE BLOOD CURSE</p>
+      <figure class="noroi-fig">
+        <img src="noroi.png" alt="四本の腕を持つ血の呪いの怪異" width="1170" height="1655" loading="lazy">
+        <figcaption>四本の腕を持つ、血の呪いの怪異の姿と伝わる絵</figcaption>
+      </figure>
+      <p>この社に降る血雨の起こりとして、<span class="drop">血の呪い</span>という伝説が語り継がれています。</p>
+      <p>むかし、虐待を受けて育った一人の少女がいました。幼い彼女が出会ったのは、人の形をした怪異でした。怪異は少女のそばに寄り添い、彼女を攻撃するものを、すべて搾り取っては血の雨に変えたといいます。少女を傷つけようとした者は、一人残らず、赤い雨となって大地に還ったのです。</p>
+      <p>その力は、少女の苦しみの分だけ強くなりました。彼女が涙を流すたび、怪異は大きく、禍々しく育っていったと伝えられます。やがて少女の苦しみが臨界点を迎えたとき、怪異はその痛みに共鳴し、姿を変えました。もとは二本だった腕は四本となり、頭からは血の枝が伸びて、空へと広がっていったのです。</p>
+      <p>少女がその後どうなったのか、伝説は何も語りません。ただ、夕暮れに赤い雨が降るたび、人々は思い出すのです。あの雨は、誰かの苦しみが搾り取られた姿なのだと。だからこの社では、血雨を恐れるだけではなく、静かに受け止めてお祀りするのです。</p>
     </div>
   </section>
 
@@ -322,7 +344,19 @@ function rainDrop(){
   rainLayer.appendChild(d);
   setTimeout(()=>d.remove(), 1800);
 }
-setInterval(rainDrop, 160);
+setInterval(rainDrop, 115);
+/* 鳥居の下の赤い水たまりに、血雨の波紋を立てる */
+const puddle = $("puddle");
+function puddleRipple(){
+  if (document.hidden || !puddle) return;
+  const r = document.createElement("span");
+  r.className = "ripple";
+  r.style.left = (8 + Math.random()*84) + "%";
+  r.style.top = (28 + Math.random()*46) + "%";
+  puddle.appendChild(r);
+  setTimeout(()=>r.remove(), 2400);
+}
+setInterval(puddleRipple, 650);
 function rainBurst(n){
   for (let i=0;i<n;i++) setTimeout(rainDrop, Math.random()*500);
   const f = $("flash"); f.classList.add("on"); setTimeout(()=>f.classList.remove("on"), 260);
